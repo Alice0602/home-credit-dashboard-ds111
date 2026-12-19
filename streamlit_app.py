@@ -14,7 +14,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from src import features as ft
 
 ROOT = Path(__file__).resolve().parent
-DASHBOARD = ROOT / "dashboard"
+DASHBOARD = ROOT / "dashboard_original"
 URL = "https://drive.google.com/uc?export=download&id=12K-z9Qu8xrCA1OsGhJynQtSkeaxzrIY8"
 SHA256 = "7df0ece81bd188888c561ed57043d373fd42e697be3711a32c334e333490eacc"
 
