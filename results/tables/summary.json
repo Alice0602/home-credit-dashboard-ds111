@@ -1,0 +1,65 @@
+{
+  "seed": 42,
+  "n_train": 109593,
+  "feature_n": 40,
+  "n_indicators": 36,
+  "n_engineered": 7,
+  "n_engineered_indicators": 5,
+  "train_raw_missing_cells": 1028055,
+  "train_missing_cells": 1037838,
+  "train_rows_with_missing": 109093,
+  "train_age_nonpositive": 1,
+  "train_age_under18_raw": 9,
+  "n_both_transaction_missing": 102570,
+  "smd_components": 112,
+  "smd_before_ge_01": 1,
+  "smd_ipw_ge_01": 0,
+  "max_smd_before": 0.18788336889559057,
+  "max_smd_ipw": 0.024190030153487824,
+  "auc_oof": 0.5458243880839722,
+  "e_cash_constant": 0.5519513107588988,
+  "propensity_clipped_n": 4,
+  "primary_clip": 0.05,
+  "sensitivity_clip": 0.01,
+  "propensity_clip_05_n": 4,
+  "propensity_clip_01_n": 4,
+  "max_smd_ipw_clip_05": 0.024190030153487824,
+  "max_smd_ipw_clip_01": 0.11908324836850873,
+  "permutation_without_loan_volumes": {
+    "auc": 0.545665213995792,
+    "p_value": 0.0005,
+    "exceedances": 0,
+    "permutations": 1999,
+    "null_ci_95": [
+      0.4929410956881284,
+      0.5066510097159892
+    ],
+    "n": 27399,
+    "n_cash": 15085
+  },
+  "permutation": {
+    "auc": 0.5459560568181959,
+    "p_value": 0.0005,
+    "exceedances": 0,
+    "permutations": 1999,
+    "null_ci_95": [
+      0.4929153036157136,
+      0.5065508407799472
+    ],
+    "n": 27399,
+    "n_cash": 15085
+  },
+  "engineered_features": {
+    "loan_sign_volume_spread": "Trung bình trừ tối thiểu. Giữ hai cột gốc. Nếu thiếu đầu vào hoặc hiệu âm, chỉ đánh dấu thiếu ở biến chênh lệch. Hiệu bằng 0 hợp lệ.",
+    "offer_to_avg_sign_vol": "last_offer_limit / avg_sign_vol, nếu mẫu số dương.",
+    "installment_lender_count_sum": "cnt_bank_inst_appl_12m + cnt_fi_inst_appl_12m khi cả hai có dữ liệu.",
+    "avg_terminated_contract_amt": "amt_terminated_loan_12m / cnt_terminated_loan_12m khi mẫu số dương.",
+    "spend_history_span_months": "Số tháng từ giao dịch đầu trừ số tháng từ giao dịch cuối.",
+    "early_termination_hcvn_total": "cnt_earlyterminated_cash + cnt_earlyterminted_pos.",
+    "has_spending_history": "1 nếu ít nhất một mốc giao dịch được ghi nhận, 0 nếu cả hai mốc đều thiếu."
+  },
+  "as_of_excluded": [
+    "ratio_monthly_amt_l6m_vs_n6m",
+    "ratio_monthly_amt_l6m_vs_n6m__missing"
+  ]
+}

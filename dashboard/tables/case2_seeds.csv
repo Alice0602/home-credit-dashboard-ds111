@@ -1,0 +1,7 @@
+Mô hình,42,7,2026
+Base: Mean/Mode + Logistic S,1.424,1.44,1.433
+LightGBM S-Learner (tuning),1.411,1.263,1.222
+LightGBM S-Learner,1.257,1.249,1.358
+LightGBM T-Learner,1.161,0.943,1.148
+Logistic tương tác,1.016,0.999,0.986
+LightGBM DR-Learner,0.735,0.832,0.756
