@@ -1,0 +1,41 @@
+feature,group,description,note
+cli_age,Nhân khẩu học,Tuổi tại lần nộp hồ sơ gần nhất.,Tập train có 8 khách 17 tuổi và 1 khách có tuổi ghi nhận là 0. Tuổi 0 được quy về thiếu khi làm sạch.
+cli_job,Nhân khẩu học,Nghề nghiệp tại lần nộp hồ sơ gần nhất.,Có mã XNA trong CSV.
+cli_marital_status,Nhân khẩu học,Tình trạng hôn nhân tại lần nộp hồ sơ gần nhất.,Có cả mã XNA và giá trị khuyết.
+cli_contact_region_level,Nhân khẩu học,Miền của địa chỉ liên hệ tại lần nộp hồ sơ gần nhất.,Mã South / North / Central.
+cli_contact_region_population_grp,Nhân khẩu học,Loại đô thị của địa chỉ liên hệ tại lần nộp hồ sơ gần nhất.,Mã KEY_URBAN / URBAN / SUB_URBAN / RURAL.
+cli_education,Nhân khẩu học,Trình độ học vấn tại lần nộp hồ sơ gần nhất.,Mã ELEMENTARY_SCHOOL / PTCS / PTTH / BACHELORS / MASTERS.
+cli_emp_period,Nhân khẩu học,Số tháng tại công việc hiện tại theo lần nộp hồ sơ gần nhất.,
+cnt_month_from_last_appl,Hồ sơ và chào vay,Số tháng kể từ lần nộp đơn vay gần nhất cho bất kỳ sản phẩm nào tại Home Credit.,
+last_offer_limit,Hồ sơ và chào vay,Hạn mức trong lần chào vay gần nhất của Home Credit.,
+last_process_channel,Hồ sơ và chào vay,Kênh xử lý hồ sơ vay gần nhất tại Home Credit.,Tài liệu nguồn chưa giải nghĩa các mã kênh.
+f_approve_last_process,Hồ sơ và chào vay,Cờ hồ sơ vay gần nhất tại Home Credit được phê duyệt.,
+cnt_connected_tls,Tương tác chiến dịch,Số cuộc gọi đi kết nối được trong toàn bộ lịch sử với Home Credit.,
+cnt_fail_tls_3m,Tương tác chiến dịch,Số cuộc gọi đi kết nối thất bại tại Home Credit.,Tài liệu ghi toàn bộ lịch sử. Hậu tố 3m gợi ý 3 tháng.
+f_appointment_3m,Tương tác chiến dịch,Cờ có đặt lịch hẹn với Home Credit trong 3 tháng gần nhất.,
+ratio_conn_tls_weekend_12m,Tương tác chiến dịch,Tỷ lệ cuộc gọi đi kết nối được vào cuối tuần trên tổng cuộc gọi đi trong 12 tháng gần nhất.,
+ratio_conn_tls_endmonth_12m,Tương tác chiến dịch,Tỷ lệ cuộc gọi đi kết nối được sau ngày 25 trên tổng cuộc gọi đi trong 12 tháng gần nhất.,
+cnt_inbound_tls_12m,Tương tác chiến dịch,Số cuộc gọi đến Home Credit trong 12 tháng gần nhất.,
+min_sign_vol,Vay và thanh toán,Số tiền vay nhỏ nhất trong lịch sử với Home Credit.,
+avg_sign_vol,Vay và thanh toán,Số tiền vay trung bình trong lịch sử với Home Credit.,
+cnt_total_payment,Vay và thanh toán,Số lần thanh toán trong lịch sử với Home Credit.,
+cnt_noinsurance_loan_24m,Vay và thanh toán,Số đơn vay trả góp không kèm bảo hiểm tại Home Credit trong 24 tháng gần nhất.,
+cnt_earlyterminated_cash,Vay và thanh toán,Số khoản vay tiền mặt tại Home Credit kết thúc sớm.,
+cnt_earlyterminted_pos,Vay và thanh toán,Số khoản vay trả góp tại Home Credit kết thúc sớm.,Giữ nguyên cách viết terminted trong tên cột CSV.
+cnt_bank_inst_appl_12m,Tín dụng bên ngoài,Số ngân hàng mà khách hàng nộp đơn vay trả góp trong 12 tháng.,
+cnt_fi_inst_appl_12m,Tín dụng bên ngoài,Số tổ chức tài chính mà khách hàng nộp đơn vay trả góp trong 12 tháng.,
+cnt_report_bank_6m,Tín dụng bên ngoài,Số ngân hàng có báo cáo trong 6 tháng gần nhất.,
+cnt_report_institution_12m,Tín dụng bên ngoài,Số tổ chức có báo cáo trong 12 tháng gần nhất.,
+cnt_lender_has2pay_last_24m,Tín dụng bên ngoài,Số tổ chức và ngân hàng khách hàng phải trả nợ trong 24 tháng gần nhất.,
+max_cntr_len_fi_12m,Tín dụng bên ngoài,Thời hạn hợp đồng trả góp dài nhất tại các tổ chức tài chính trong 12 tháng.,Tài liệu nguồn chưa nêu đơn vị thời hạn.
+ratio_monthly_amt_l6m_vs_n6m,Tín dụng bên ngoài,Tỷ lệ số tiền phải trả hàng tháng tại các tổ chức và ngân hàng giữa hai kỳ 6 tháng.,Tài liệu gọi mẫu số là «6 tháng tiếp theo». Cần xác minh thời điểm chốt dữ liệu.
+ratio_vol_hcvn_cash_appl_12m,Tín dụng bên ngoài,Tỷ trọng giá trị đơn vay tiền mặt tại Home Credit trên tổng giá trị đơn vay tiền mặt tại các tổ chức và ngân hàng.,Tên trong PDF dùng House Credit. Mô tả ghi «trong lịch sử» còn cột CSV có hậu tố 12m.
+amt_terminated_loan_12m,Tín dụng bên ngoài,Tổng giá trị hợp đồng trả góp bị hủy hoặc kết thúc sớm trong 12 tháng.,
+cnt_terminated_loan_12m,Tín dụng bên ngoài,Số hợp đồng trả góp bị hủy hoặc kết thúc sớm trong 12 tháng.,
+cnt_month_over3_credit_card_6m,Tín dụng bên ngoài,Số tháng có đồng thời hơn 3 thẻ tín dụng trong 6 tháng gần nhất.,Giá trị quan sát chỉ gồm 0 và 1. Cách mã hóa cần xác minh.
+risk_grp,Rủi ro tín dụng,Nhóm rủi ro tại lần chào vay gần nhất của Home Credit.,Tài liệu nguồn chưa giải nghĩa các nhóm.
+f_ever_default,Rủi ro tín dụng,Cờ từng có nợ xấu (default) tại Home Credit.,
+worst_credit_status,Rủi ro tín dụng,Trạng thái tín dụng xấu nhất tại các tổ chức và ngân hàng trong lịch sử.,Mã nguồn 1 = Unclassified đến 6 = Write-off.
+cnt_month_status1,Rủi ro tín dụng,Số tháng có trạng thái tín dụng xấu nhất bằng 1 tại bất kỳ tổ chức hoặc ngân hàng nào.,Số 1 là mã Unclassified trong tài liệu nguồn.
+cnt_month_from_first_transaction,Giao dịch chi tiêu,Số tháng kể từ giao dịch chi tiêu đầu tiên tại Home Credit.,Tài liệu nguồn chưa nêu phương tiện thanh toán.
+cnt_month_from_last_transaction,Giao dịch chi tiêu,Số tháng kể từ giao dịch chi tiêu gần nhất tại Home Credit.,Tài liệu nguồn chưa nêu phương tiện thanh toán.

@@ -1,11 +1,26 @@
-"""Bảng kết quả tổng hợp của bốn Case Study."""
+"""Dữ liệu chỉ đọc cho EDA và 4 Case Study. Mọi phép ghép nối đều theo customer_id."""
+
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+
+# 1. Xác định thư mục dự án và các tệp đầu vào
+# Có thể chuyển cả dự án sang máy khác mà không phải sửa đường dẫn trong mã.
+def _resolve_root() -> Path:
+    env_dir = os.getenv("HOME_CREDIT_DIR")
+    if env_dir:
+        return Path(env_dir)
+    parent = Path(__file__).resolve().parents[1]
+    if (parent / "data" / "train.csv").exists() or (parent / "results" / "tables" / "summary.json").exists():
+        return parent
+    return parent / "Home_credit"
+
+
+ROOT = _resolve_root()
 SUPPLEMENT = Path(__file__).resolve().parent / "tables"
 PRIMARY = "case2_logistic_clip_05"
 PROPENSITIES = {
@@ -13,6 +28,8 @@ PROPENSITIES = {
     "constant_dev": "Tỷ lệ Cash trên Dev",
     "case1_refit_dev_clip_05": "Logistic của Case 1",
 }
+ID = "customer_id"
+TARGETS = ["cash_sign_30d", "card_sign_30d"]
 REGION = "cli_contact_region_level"
 REGIONS = {"South": "Miền Nam", "North": "Miền Bắc", "Central": "Miền Trung"}
 AGES = ["Dưới 25", "25–34", "35–44", "45–54", "Từ 55"]
@@ -72,6 +89,16 @@ NAMES = {
 }
 
 
+def paths():
+    return (
+        ROOT / "data/train.csv",
+        ROOT / "data/processed/dashboard_oof.parquet",
+        ROOT / "references/feature_dictionary.csv",
+        ROOT / "results/tables/summary.json",
+        ROOT / "data/processed/dev_folds.csv",
+    )
+
+
 def study_case_paths():
     # Các tệp này cũng là khóa bộ nhớ đệm. Đổi tệp thì trang đọc lại kết quả.
     t = ROOT / "results/tables"
@@ -95,6 +122,64 @@ def study_case_paths():
     )
 
 
+# 2. Dữ liệu của ba trang EDA
+@dataclass
+class Dataset:
+    """Ba bảng cùng chỉ mục khách hàng. raw giữ nguyên dữ liệu trước chuẩn hóa."""
+
+    raw: pd.DataFrame
+    final: pd.DataFrame
+    meta: pd.DataFrame
+    descriptions: dict
+    derived: dict
+
+    def select(self, arm, region, age, fold=0):
+        # Dùng chung một mặt nạ để số khách trước và sau xử lý luôn so sánh được.
+        keep = pd.Series(True, index=self.meta.index)
+        for field, value in zip(["arm", "region", "age"], [arm, region, age]):
+            if value != ALL:
+                keep &= self.meta[field].eq(value)
+        if fold:
+            keep &= self.meta.fold_42.eq(fold)
+        if keep.all():
+            return self
+        return Dataset(
+            self.raw.loc[keep],
+            self.final.loc[keep],
+            self.meta.loc[keep],
+            self.descriptions,
+            self.derived,
+        )
+
+    @property
+    def flags(self):
+        return [k for k in self.final if k.endswith(FLAG)]
+
+    def loan_audit(self):
+        # Chỉ so sánh hai mức vay nếu khách có đủ cả hai. Hiệu bằng 0 vẫn hợp lệ.
+        gap = self.raw.avg_sign_vol - self.raw.min_sign_vol
+        complete = gap.dropna()
+        return len(complete), int(complete.lt(0).sum())
+
+    def original_missing(self):
+        # Báo cáo mục 4.2 chỉ xét 40 biến gốc. Tách các cờ của 7 biến mới ra trước khi đếm.
+        cols = [name + FLAG for name in self.raw if name + FLAG in self.final]
+        return self.final[cols].rename(columns=lambda name: name.removesuffix(FLAG))
+
+    def quality(self):
+        # Các cờ trong Parquet ghi lại trạng thái sau chuẩn hóa, trước khi điền.
+        report = pd.DataFrame(index=self.raw.columns.copy())
+        report.index.name = "Biến"
+        report["Diễn giải"] = report.index.map(NAMES)
+        report["Trống CSV"] = self.raw.isna().sum()
+        flags = self.original_missing()
+        report["Cần điền"] = flags.sum().reindex(report.index, fill_value=0).astype(int)
+        report["Trống sau xử lý"] = self.final[self.raw.columns].isna().sum()
+        report["Tỷ lệ trống CSV (%)"] = report["Trống CSV"] * 100 / len(self.raw)
+        report["Tỷ lệ cần điền (%)"] = report["Cần điền"] * 100 / len(self.raw)
+        return report.sort_values("Trống CSV", ascending=False, kind="stable")
+
+
 @dataclass
 class StudyCaseBundle:
     summary: dict
@@ -111,6 +196,52 @@ class StudyCaseBundle:
     case2_main: pd.DataFrame
 
 
+def read_dev():
+    csv, parquet, dictionary, summary, fold_file = paths()
+    folds = pd.read_csv(fold_file, index_col=ID)
+    source = pd.read_csv(csv, index_col=ID)
+    final = pd.read_parquet(parquet).set_index(ID)
+    if (
+        not source.index.is_unique
+        or not final.index.is_unique
+        or source.index.hasnans
+        or not source.index.sort_values().equals(final.index.sort_values())
+    ):
+        raise ValueError("Khóa customer_id bị thiếu, trùng hoặc khác nhau giữa CSV và Parquet.")
+    # CSV và Parquet có thể khác thứ tự hàng. Đưa cả hai về cùng thứ tự mã khách.
+    if not source.index.equals(final.index):
+        final = final.loc[source.index]
+    raw = source.drop(columns=["Unnamed: 0", "treatment", *TARGETS])
+    descriptions = pd.read_csv(dictionary).set_index("feature").description.to_dict()
+    report = json.loads(summary.read_text(encoding="utf-8"))
+    derived = report["engineered_features"]
+    if set(raw) != set(descriptions) or not (set(raw) | set(derived)) <= set(final):
+        raise ValueError("Các cột trong dữ liệu không khớp với từ điển biến.")
+    if (
+        len(source) != report["n_train"]
+        or len(source) != 109_593
+        or not source.treatment.isin(["cash", "card"]).all()
+        or len(final.columns) != 88
+        or final.isna().any().any()
+        or not folds.index.sort_values().equals(source.index.sort_values())
+        or set(folds.fold_42) != set(range(1, 6))
+        or not source[TARGETS].isin([0, 1]).all().all()
+    ):
+        raise ValueError("Chỉ chấp nhận train khớp danh sách 5 fold.")
+    # Lọc trên tuổi và vùng gốc để tránh gán tuổi trung vị cho khách không rõ tuổi.
+    meta = source[TARGETS].copy()
+    meta["fold_42"] = folds.loc[source.index, "fold_42"]
+    meta["arm"] = source.treatment.str.title()
+    meta["region"] = raw[REGION].map(REGIONS).fillna(UNKNOWN)
+    meta["age"] = (
+        pd.cut(raw.cli_age, [0, 24, 34, 44, 54, float("inf")], labels=AGES)
+        .cat.add_categories(UNKNOWN)
+        .fillna(UNKNOWN)
+    )
+    return Dataset(raw, final, meta, descriptions, derived)
+
+
+# 3. Kết quả tổng hợp cố định của bốn Case Study
 def combine_seeds(extra, main):
     # Notebook 02 và 02b cùng có Base và ba mô hình LightGBM.
     # Đối chiếu phần giao trước khi ghép. Giữ độ chính xác gốc của bảng 02b.

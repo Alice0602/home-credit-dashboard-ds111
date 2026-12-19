@@ -7,7 +7,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from data import NAMES
+from data import MISSING, NAMES
 from layout import BLUE, ORANGE, ROSE, TEAL, num, panel, pct
 
 JOBS = {
@@ -42,6 +42,84 @@ def show(fig, height=252, legend=False, key=None):
     fig.update_xaxes(automargin=True, gridcolor=GRID, zeroline=False, fixedrange=True)
     fig.update_yaxes(automargin=True, gridcolor=GRID, zeroline=False, fixedrange=True)
     st.plotly_chart(fig, theme=None, width="stretch", config={"displayModeBar": False}, key=key)
+
+
+def bars(series, color=BLUE, percent=False, height=226, sort=True, key=None):
+    series = series.sort_values(ascending=True, kind="stable") if sort else series.iloc[::-1]
+    labels = [NAMES.get(k, k) for k in series.index]
+    values = [pct(v) if percent else num(v) for v in series]
+    trace = go.Bar(
+        y=labels,
+        x=series.to_list(),
+        orientation="h",
+        marker_color=color,
+        text=values,
+        textposition="outside",
+        textfont={"size": 12, "color": "#314261"},
+        cliponaxis=False,
+        customdata=list(series.index),
+        hovertemplate="<b>%{customdata}</b><br>%{text}<extra></extra>",
+    )
+    fig = go.Figure(trace)
+    high = max(float(series.max()), 0.001)
+    fig.update_xaxes(
+        range=[0, high * 1.22],
+        nticks=6,
+        tickformat=".0%" if percent else ",d",
+        griddash="dot",
+        tickfont_size=11,
+    )
+    fig.update_yaxes(type="category", showgrid=False, ticks="outside", tickcolor="white", ticklen=6)
+    show(fig, height, key=key)
+
+
+def overview_charts(d, q):
+    a, b = st.columns(2)
+    with a.container(border=True, key="box_charts1"):
+        panel("Khách hàng theo nghề nghiệp", "Số khách")
+        bars(d.raw.cli_job.fillna("Trống").replace(JOBS).value_counts(), key="ov_jobs")
+    with b.container(border=True, key="box_charts2"):
+        panel("Biến có tỷ lệ trống cao nhất", "Trước xử lý")
+        bars(q["Tỷ lệ trống CSV (%)"].head(8) / 100, BLUE, True, key="ov_missing")
+
+
+def distribution(series):
+    # Tính ranh giới các khoảng một lần để so sánh trước và sau trên cùng trục.
+    # Histogram bỏ giá trị thiếu. Với biến phân loại, giữ nhóm trống để thấy mã đã điền.
+    combined = pd.concat(series.values()).dropna()
+    numeric = pd.api.types.is_numeric_dtype(combined)
+    histogram = numeric and combined.nunique() > 14
+    fig = go.Figure()
+    if histogram:
+        edges = np.histogram_bin_edges(combined.to_numpy(), bins=24)
+    else:
+        levels = sorted(combined.unique())
+        if not numeric and any(col.isna().any() for col in series.values()):
+            levels.append("Trống")
+    for name, col in series.items():
+        if histogram:
+            counts = np.histogram(col.dropna(), bins=edges)[0]
+            x = (edges[:-1] + edges[1:]) / 2
+            hints = [f"{num(lo, 2)} – {num(hi, 2)}" for lo, hi in itertools.pairwise(edges)]
+        else:
+            values = col.dropna() if numeric else col.fillna("Trống")
+            counts = values.value_counts().reindex(levels, fill_value=0)
+            x = [str(k).replace(MISSING, "Đã gán mã thiếu") for k in levels]
+            hints = x
+        fig.add_bar(
+            x=list(x),
+            y=list(counts),
+            name=name,
+            customdata=hints,
+            marker_color=BLUE if name.startswith("Trước") else TEAL,
+            hovertemplate="%{customdata}<br>%{y:,d} khách<extra>%{fullData.name}</extra>",
+        )
+    fig.update_layout(barmode="group")
+    if not histogram:
+        fig.update_xaxes(type="category")
+    fig.update_xaxes(showgrid=False)
+    fig.update_yaxes(rangemode="tozero", tickformat=",d")
+    show(fig, 305, True)
 
 
 # 2. Case 1. Chọn theo độ lệch trước IPW và giữ cùng thứ tự sau khi gán trọng số.

@@ -8,11 +8,9 @@ font = "sans serif"
 
 [server]
 headless = true
-enableStaticServing = false
-
-[client]
-toolbarMode = "minimal"
-showErrorDetails = "none"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
